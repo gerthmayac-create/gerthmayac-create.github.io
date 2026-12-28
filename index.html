@@ -96,6 +96,8 @@ nav.top{position:sticky;top:0;z-index:20;background:rgba(11,20,36,.92);-webkit-b
 .bar-end{margin-left:auto;display:flex;align-items:center;gap:10px}
 .cta-nav{display:none}
 @media (min-width:720px){.brand small{display:inline}.cta-nav{display:inline-flex}}
+@media (min-width:860px) and (max-width:1023px){.brand small{display:none}}
+.links a{white-space:nowrap}
 @media (min-width:860px){.links{display:flex;gap:2px;margin-left:auto}.bar-end{margin-left:0}.navmenu{display:none}.bar{gap:16px}}
 
 /* Menú móvil: usa la mecánica de Accordion expand */
@@ -312,6 +314,17 @@ h1 em{font-style:normal;color:var(--amber)}
 .pub h4{font:700 clamp(19px,2.2vw,22px)/1.25 var(--font-display);letter-spacing:-.01em;text-wrap:balance}
 .pub p{color:var(--ink-2);max-width:56ch}
 
+/* ── Certificaciones ── */
+.certs{display:grid;gap:28px 48px}
+@media (min-width:640px){.certs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:980px){.certs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cert{padding-top:18px;border-top:1px solid var(--line-soft)}
+.cert h3{font-size:18px;font-weight:700;margin-bottom:10px}
+.cert small{margin-left:6px;font:500 13.5px var(--font-body);color:var(--mut)}
+.cert ul{display:grid;gap:8px;padding-left:18px;color:var(--ink-2);font-size:15px}
+.cert li::marker{color:var(--amber)}
+.cert a{text-underline-offset:3px}
+
 /* ── Contacto ── */
 .contact h2{max-width:20ch}
 .contact .sub{margin-top:14px}
@@ -344,6 +357,7 @@ footer a{display:inline-block;padding:9px 0;text-underline-offset:3px}
       <li><a href="#casos"><span class="t-text-soft" data-i18n="n.cases">Casos</span></a></li>
       <li><a href="#stack"><span class="t-text-soft" data-i18n="n.stack">Stack</span></a></li>
       <li><a href="#sobre-mi"><span class="t-text-soft" data-i18n="n.about">Sobre mí</span></a></li>
+      <li><a href="#certificaciones"><span class="t-text-soft" data-i18n="n.certs">Certificaciones</span></a></li>
       <li><a href="#contacto"><span class="t-text-soft" data-i18n="n.contact">Contacto</span></a></li>
     </ul>
     <div class="bar-end">
@@ -364,7 +378,8 @@ footer a{display:inline-block;padding:9px 0;text-underline-offset:3px}
               <li><a href="#casos"><span class="t-text-soft" data-i18n="n.cases">Casos</span></a></li>
               <li><a href="#stack"><span class="t-text-soft" data-i18n="n.stack">Stack</span></a></li>
               <li><a href="#sobre-mi"><span class="t-text-soft" data-i18n="n.about">Sobre mí</span></a></li>
-              <li><a href="#contacto"><span class="t-text-soft" data-i18n="n.contact">Contacto</span></a></li>
+              <li><a href="#certificaciones"><span class="t-text-soft" data-i18n="n.certs">Certificaciones</span></a></li>
+      <li><a href="#contacto"><span class="t-text-soft" data-i18n="n.contact">Contacto</span></a></li>
               <li><a class="btn p" href="https://www.linkedin.com/in/gerthmayclair" target="_blank" rel="noopener"><span data-i18n="h.cta">Escríbeme por LinkedIn</span><svg class="ic"><use href="#i-arrow"/></svg></a></li>
             </ul>
           </div>
@@ -599,6 +614,21 @@ footer a{display:inline-block;padding:9px 0;text-underline-offset:3px}
   </div>
 </div></section>
 
+<section class="sec" id="certificaciones"><div class="wrap">
+  <div class="sec-head">
+    <h2 data-i18n="ce.h">Certificaciones</h2>
+    <p class="sub" data-i18n="ce.sub">Las subrayadas enlazan a su credencial.</p>
+  </div>
+  <div class="certs">
+    <div class="cert"><h3><span>Databricks</span> <small>2026</small></h3><ul><li><a href="https://credentials.databricks.com/3854ade7-82ba-4056-959f-d7d5339bd5cb" target="_blank" rel="noopener"><span data-i18n="ce.d1">Databricks Fundamentals Accreditation</span></a></li><li><span data-i18n="ce.d2">Get Started Days: Data Engineering y GenAI (curso)</span></li></ul></div>
+    <div class="cert"><h3><span>Hazlo con Datos</span> <small>2026</small></h3><ul><li><span data-i18n="ce.h1">Python: desde cero, para datos y para ingeniería de datos</span></li><li><span data-i18n="ce.h2">SQL: modelado de datos y SQL avanzado para ingeniería de datos</span></li></ul></div>
+    <div class="cert"><h3><span>Anthropic</span> <small>2026</small></h3><ul><li><a href="https://academy.claude.com/verify/743e2e7dde7d522f0e1d680d1317ffb8" target="_blank" rel="noopener"><span data-i18n="ce.a1">Introduction to Model Context Protocol</span></a></li><li><a href="https://academy.claude.com/verify/a20b02bbc310eb0f580bb60cbf9e8741" target="_blank" rel="noopener"><span data-i18n="ce.a2">AI Fluency: Framework and Foundations</span></a></li><li><span data-i18n="ce.a3">Claude Code 101 y Claude Code in Action</span></li></ul></div>
+    <div class="cert"><h3><span>Kaggle</span> <small>2026</small></h3><ul><li><span data-i18n="ce.k1">Advanced SQL</span></li></ul></div>
+    <div class="cert"><h3><span data-i18n="ce.t4">Análisis y BI</span></h3><ul><li><span data-i18n="ce.b1">Análisis de datos: SQL, Python, Power BI y Excel (2026)</span></li><li><span data-i18n="ce.b2">Power BI + IA (2025)</span></li><li><span data-i18n="ce.b3">Excel avanzado: nivel ingeniero y enfoque en negocios (2025)</span></li></ul></div>
+    <div class="cert"><h3><span data-i18n="ce.t5">Gobierno y automatización</span></h3><ul><li><span data-i18n="ce.g1">Gobernanza y calidad de datos (2024)</span></li><li><span data-i18n="ce.g2">Automatización de procesos con Python y RPA (2024)</span></li></ul></div>
+  </div>
+</div></section>
+
 <section class="sec contact" id="contacto"><div class="bg-lake" aria-hidden="true"></div><div class="wrap">
   <div class="contact-grid">
     <div>
@@ -713,6 +743,7 @@ footer a{display:inline-block;padding:9px 0;text-underline-offset:3px}
     "tl.6t": "Business intelligence coordination", "tl.6d": "Banking",
     "tl.7t": "Bachelor's degree in Psychology", "tl.7d": "University of Panama",
     "sh.c4a": "Quarter dashboard", "sh.c4b": "Follow-up sorted by urgency", "sh.c5a": "Numbers read with OCR, ready to review", "sh.c5b": "Choosing the area to read", "sh.t1": "Preview before sending", "sh.t2": "Result of a search by account", "sh.t3": "Validating and generating forms", "sh.p": "Salary distribution by sex",
+    "ce.d1": "Databricks Fundamentals Accreditation", "ce.d2": "Get Started Days: Data Engineering and GenAI (course)", "ce.h1": "Python: from scratch, for data and for data engineering", "ce.h2": "SQL: data modeling and advanced SQL for data engineering", "ce.a1": "Introduction to Model Context Protocol", "ce.a2": "AI Fluency: Framework and Foundations", "ce.a3": "Claude Code 101 and Claude Code in Action", "ce.k1": "Advanced SQL", "ce.b1": "Data analysis: SQL, Python, Power BI and Excel (2026)", "ce.b2": "Power BI + AI (2025)", "ce.b3": "Advanced Excel: engineer level and business focus (2025)", "ce.g1": "Data governance and quality (2024)", "ce.g2": "Process automation with Python and RPA (2024)", "ce.t4": "Analytics and BI", "ce.t5": "Governance and automation", "n.certs": "Certifications", "ce.h": "Certifications", "ce.sub": "Underlined ones link to their credential.",
     "p.t": "Panama open data",
     "p.name": "Panama labor market analysis",
     "p.desc": "Where is the inequality between men and women? Using official INEC data: 67% of people outside the labor market are women, and 47% of non-agricultural employment is informal. Includes notebook, code and tests.",
