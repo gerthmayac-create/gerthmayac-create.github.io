@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo · Cliente 360 · Riesgo de Reclamo en Préstamos</title>
+<style>
+:root{
+  --canvas:#EDEFF2; --card:#FFFFFF; --ink:#12212F; --ink-2:#5A6B7B; --ink-3:#8C9AA6;
+  --line:#DEE3E8; --navy:#0B2B4C;
+  --crit:#C42B3F; --crit-bg:#FDEEF0; --warn:#D98A0B; --warn-bg:#FDF4E3; --ok:#1B8A63; --ok-bg:#EAF6F1;
+  --mono: Consolas, "SF Mono", ui-monospace, monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--canvas);font-family:var(--sans);color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased}
+.app{max-width:1240px;margin:0 auto;padding:0 0 46px}
+
+.chrome{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:9px 16px}
+.chrome .dots{display:flex;gap:4px}
+.chrome .dots i{width:5px;height:5px;background:rgba(255,255,255,.45);border-radius:50%}
+.chrome h1{font-size:13px;font-weight:600}
+.chrome .meta{margin-left:auto;font-size:11px;color:rgba(255,255,255,.6);font-family:var(--mono)}
+
+/* buscador */
+.search{background:#fff;border-bottom:1px solid var(--line);padding:16px}
+.sbox{position:relative;max-width:620px;margin:0 auto}
+.sbox label{display:block;font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.sbox input{
+  width:100%;border:1px solid var(--line);border-radius:2px;padding:11px 12px 11px 34px;
+  font-family:var(--mono);font-size:14px;background:#FAFBFC;outline:none;color:var(--ink)
+}
+.sbox input:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(11,43,76,.1)}
+.sbox .ic{position:absolute;left:11px;top:31px;color:var(--ink-3);font-size:14px}
+.sbox .help{font-size:11px;color:var(--ink-3);margin-top:6px;text-align:center}
+.drop{
+  position:absolute;left:0;right:0;top:62px;background:#fff;border:1px solid var(--line);
+  border-radius:2px;box-shadow:0 8px 24px rgba(18,33,47,.14);z-index:20;max-height:290px;overflow:auto
+}
+.drop .it{padding:9px 11px;cursor:pointer;border-bottom:1px solid #F2F4F6;display:flex;align-items:center;gap:10px}
+.drop .it:hover,.drop .it.k{background:#EAF0F6}
+.drop .it .nm{font-weight:600;font-size:12.5px}
+.drop .it .sb{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.drop .it .rb{margin-left:auto;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 6px;border-radius:2px;white-space:nowrap}
+.drop .none{padding:18px;text-align:center;color:var(--ink-3);font-size:12px}
+
+/* estado vacío */
+.zero{max-width:520px;margin:64px auto;text-align:center}
+.zero .big{font-size:19px;font-weight:600;margin-bottom:8px}
+.zero p{font-size:13px;color:var(--ink-2);line-height:1.55}
+.zero .chips{display:flex;gap:7px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.zero .chips b{
+  font-family:var(--mono);font-size:11px;font-weight:600;background:#fff;border:1px solid var(--line);
+  padding:6px 10px;border-radius:2px;cursor:pointer;color:var(--ink-2)
+}
+.zero .chips b:hover{border-color:var(--navy);color:var(--navy)}
+
+/* ficha */
+.wrap{padding:12px 16px 0;display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:2px}
+.card h2{font-size:12px;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.card h2 .hint{margin-left:auto;font-size:10px;font-weight:400;color:var(--ink-3)}
+
+.head{background:#fff;border:1px solid var(--line);border-radius:2px;padding:14px;display:flex;align-items:center;gap:13px}
+.av{width:46px;height:46px;border-radius:2px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;flex:none}
+.head .nm{font-size:18px;font-weight:600;letter-spacing:-.2px}
+.head .id{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.head .badges{margin-left:auto;display:flex;gap:7px;align-items:center}
+.bdg{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:5px 9px;border-radius:2px;background:#EEF1F4;color:var(--ink-2)}
+.bdg.c{background:var(--crit-bg);color:var(--crit)}
+.bdg.w{background:var(--warn-bg);color:var(--warn)}
+.bdg.o{background:var(--ok-bg);color:var(--ok)}
+
+/* veredicto */
+.verd{margin-top:10px;border-left:3px solid var(--crit);background:var(--crit-bg);padding:12px 14px;border-radius:2px;display:flex;align-items:center;gap:14px}
+.verd.w{border-color:var(--warn);background:var(--warn-bg)}
+.verd.o{border-color:var(--ok);background:var(--ok-bg)}
+.verd .p{font-family:var(--mono);font-size:30px;font-weight:600;letter-spacing:-1.5px;line-height:1;color:var(--crit)}
+.verd.w .p{color:var(--warn)} .verd.o .p{color:var(--ok)}
+.verd .pl{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);margin-top:4px;max-width:90px;line-height:1.3}
+.verd .tx{border-left:1px solid rgba(18,33,47,.1);padding-left:14px}
+.verd .tx b{font-size:13.5px;display:block;margin-bottom:3px}
+.verd .tx span{font-size:12px;color:var(--ink-2);line-height:1.5}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:2px;padding:11px 12px}
+.kpi .t{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);line-height:1.3;min-height:24px}
+.kpi .v{font-family:var(--mono);font-size:23px;font-weight:600;letter-spacing:-1px;margin-top:4px;line-height:1}
+.kpi .d{font-size:11px;color:var(--ink-2);margin-top:5px}
+
+/* línea de vida — elemento firma */
+.life{margin-top:10px}
+.lifebody{padding:22px 18px 14px;overflow-x:auto}
+.track{position:relative;height:96px;min-width:640px}
+.rail{position:absolute;left:0;right:0;top:44px;height:2px;background:var(--line)}
+.rail .ghost{position:absolute;right:0;height:2px;background:repeating-linear-gradient(90deg,var(--crit) 0 5px,transparent 5px 10px)}
+.ev{position:absolute;top:0;transform:translateX(-50%);width:112px;text-align:center}
+.ev .d{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.ev .k{width:11px;height:11px;border-radius:50%;margin:6px auto;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.ev .l{font-size:11px;line-height:1.3;color:var(--ink-2)}
+.ev .l b{display:block;color:var(--ink);font-size:11.5px}
+.ev.f .k{background:var(--crit);box-shadow:0 0 0 1px var(--crit)}
+.ev.p .k{background:var(--ink-3);box-shadow:0 0 0 1px var(--ink-3)}
+.ev.n{width:132px}
+.ev.n .k{background:#fff;border:2px dashed var(--crit);box-shadow:none;width:15px;height:15px;margin:4px auto}
+.ev.n .l b{color:var(--crit)}
+.ev.n .d{color:var(--crit);font-weight:600}
+
+/* columnas */
+.cols{display:grid;grid-template-columns:1fr 400px;gap:10px;margin-top:10px}
+.case{padding:11px 12px;border-bottom:1px solid #F0F2F4;display:flex;gap:11px;align-items:flex-start}
+.case:last-child{border-bottom:0}
+.case .bar{width:3px;align-self:stretch;border-radius:2px;flex:none}
+.case .mt{font-weight:600;font-size:12.5px}
+.case .sb{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.case .dsc{font-size:11.5px;color:var(--ink-2);margin-top:5px;line-height:1.45}
+.case .rt{margin-left:auto;text-align:right;flex:none}
+.win{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;font-weight:600;padding:3px 7px;border-radius:2px}
+.win.c{background:var(--crit-bg);color:var(--crit)} .win.w{background:var(--warn-bg);color:var(--warn)} .win.o{background:var(--ok-bg);color:var(--ok)}
+
+/* historial */
+.hist{padding:11px 12px;border-bottom:1px solid #F0F2F4}
+.hist .top{display:flex;align-items:center;gap:8px}
+.hist .no{font-family:var(--mono);font-size:10px;font-weight:700;background:var(--crit);color:#fff;width:17px;height:17px;display:grid;place-items:center;border-radius:2px;flex:none}
+.hist .mt{font-weight:600;font-size:12.5px}
+.hist .dt{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.hist .meta{display:flex;gap:14px;margin-top:7px;padding-left:25px}
+.hist .meta div{font-size:11px;color:var(--ink-3)}
+.hist .meta b{display:block;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--ink);margin-top:2px}
+.hist .meta b.bad{color:var(--crit)}
+
+/* factores */
+.fac{padding:12px}
+.fr{margin-bottom:11px}
+.fr .l{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.fr .l span{font-size:11.5px;color:var(--ink-2)}
+.fr .l b{margin-left:auto;font-family:var(--mono);font-size:11.5px;font-weight:600}
+.fr .t{height:6px;background:#F1F3F5;border-radius:3px;overflow:hidden}
+.fr .f{height:100%;border-radius:3px;transition:width .5s}
+.fac .tot{border-top:1px solid var(--line);padding-top:9px;margin-top:2px;display:flex;align-items:baseline}
+.fac .tot span{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3)}
+.fac .tot b{margin-left:auto;font-family:var(--mono);font-size:17px;font-weight:600}
+
+/* acción */
+.act{margin-top:10px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:2px;padding:13px 14px;display:flex;align-items:center;gap:16px}
+.act .tx b{font-size:12.5px;display:block;margin-bottom:4px}
+.act .tx p{font-size:12px;color:var(--ink-2);line-height:1.5;max-width:720px}
+.act .bs{margin-left:auto;display:flex;gap:7px;flex:none}
+.btn{border:0;border-radius:2px;padding:9px 14px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+.btn.p{background:var(--navy);color:#fff} .btn.p:hover{background:#164066}
+.btn.s{background:#fff;border:1px solid var(--line);color:var(--ink-2)} .btn.s:hover{background:#F4F6F8}
+
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#F7F8FA;border-top:1px solid var(--line);display:flex;padding:0 16px}
+.tabs .tab{padding:9px 14px;font-size:11.5px;color:var(--ink-3);border-right:1px solid var(--line)}
+.tabs .tab.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--navy)}
+.tabs .fake{margin-left:auto;padding:9px 0;font-size:10.5px;color:var(--ink-3);font-family:var(--mono)}
+
+@media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.head .badges{width:100%;margin:8px 0 0}.act{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="chrome">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <h1>Cliente 360 · Riesgo de Reclamo en Préstamos</h1>
+    <div class="meta"><a href="../../#casos" style="color:#fff">← Volver al portafolio</a></div>
+  </div>
+
+  <div class="search">
+    <div class="sbox">
+      <label for="q">Buscar cliente</label>
+      <span class="ic">⌕</span>
+      <input id="q" placeholder="Nombre, identificación o número de préstamo" autocomplete="off">
+      <div class="help">Un cliente a la vez. Escriba al menos dos caracteres.</div>
+      <div class="drop" id="drop" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="zero" id="zero">
+    <div class="big">Busque a la persona, no al reclamo</div>
+    <p>El expediente muestra lo que el cliente ya reclamó sobre sus préstamos, lo que todavía no ha reclamado pero podría, y qué tan cerca está de volver a hacerlo. Nadie debería tener que explicar su caso por tercera vez.</p>
+    <div class="chips">
+      <b data-go="0-000-1189">María Ejemplo</b>
+      <b data-go="0-000-9042">Ricardo Prueba</b>
+      <b data-go="0-000-2233">Yariela Demo</b>
+      <b data-go="0-000-3345">José Ficticio</b>
+    </div>
+  </div>
+
+  <div class="wrap" id="wrap"></div>
+
+  <div class="tabs">
+    <div class="tab on">Cliente 360</div>
+    <div class="tab">Cola de atención</div>
+    <div class="tab">Motivos y causa raíz</div>
+    <div class="fake">Datos ficticios · demostración</div>
+  </div>
+</div>
+
+<script>
+const C = [
+{
+ n:"María Ejemplo Muestra", id:"0-000-1189", seg:"Preferente", ant:"11 años", vinc:"2 préstamos",
+ prods:["Préstamo de auto PA-2023-1180","Préstamo personal PL-2021-4402"],
+ prob:81, band:"c",
+ verd:["Va camino al tercer reclamo","Dos reclamos formalizados en 90 días, ambos por doble débito de la cuota del auto y ambos resueltos fuera del SLA. Hoy tiene un tercer doble débito abierto y sin resolver. El patrón ya no es casualidad para el cliente."],
+ kpi:{form:2, ab:3, afe:2, dias:23, res:"14 d"},
+ life:[
+   {d:"18/03/2026", t:"Reclamo formal #1", s:"Cuota debitada dos veces · resuelto en 12 d", k:"p"},
+   {d:"22/06/2026", t:"Reclamo formal #2", s:"Cuota debitada dos veces · resuelto en 16 d", k:"f"},
+   {d:"12/07/2026", t:"Tercer doble débito", s:"Detectado, aún sin reclamo formal", k:"f"},
+   {d:"17–20/07", t:"Tercer reclamo probable", s:"Ventana estimada · 81% de probabilidad", k:"n"}
+ ],
+ open:[
+   {m:"Cuota de préstamo debitada dos veces", p:"Préstamo de auto PA-2023-1180", d:"El débito automático se ejecutó por el batch y también de forma manual en sucursal sobre la misma cuota mensual. Es la tercera vez que ocurre.", h:6},
+   {m:"Prima del seguro aplicada por duplicado", p:"Préstamo de auto PA-2023-1180", d:"El seguro del préstamo se cargó en dos ciclos consecutivos sobre la misma cuota. Efecto en cadena del doble débito anterior.", h:30},
+   {m:"Recargo por mora improcedente", p:"Préstamo personal PL-2021-4402", d:"El doble débito dejó la cuenta sin fondos y el sistema marcó la cuota del préstamo personal como vencida, generando un recargo que no corresponde.", h:52}
+ ],
+ hist:[
+   {no:2, m:"Cuota debitada dos veces", d:"22/06/2026", sla:"16 d", slaBad:true, out:"A favor del cliente", canal:"Sucursal"},
+   {no:1, m:"Cuota debitada dos veces", d:"18/03/2026", sla:"12 d", slaBad:true, out:"A favor del cliente", canal:"Línea telefónica"}
+ ],
+ fac:[
+   ["Reincidencia: 2 reclamos en 90 días",32,"c"],
+   ["Mismo motivo por tercera vez",21,"c"],
+   ["Ambos reclamos resueltos fuera del SLA de 10 d",15,"c"],
+   ["3 contactos sin resolución esta semana",9,"w"],
+   ["Consultó su tabla de amortización 4 veces en 24 h",7,"w"],
+   ["11 años de vinculación y sin quejas previas",-3,"o"]
+ ],
+ act:["Asignar gestor único y resolver antes del viernes","No abra un caso nuevo: los tres casos nacen de la misma falla del débito automático. Consolide, reverse hoy y que la llame el gerente de segmento, no la línea. Si formaliza el tercero por el mismo motivo, el caso califica para revisión de la Superintendencia por reclamo recurrente no resuelto."]
+},
+{
+ n:"Ricardo Prueba Modelo", id:"0-000-9042", seg:"Nómina", ant:"4 años", vinc:"2 préstamos",
+ prods:["Préstamo personal PL-2025-3310","Préstamo de auto PA-2024-0781"],
+ prob:58, band:"w",
+ verd:["Primera falla, pero el reloj corre","Sin reclamos previos en 4 años. Pagó su cuota en ventanilla y el pago lleva 20 horas sin aplicarse: el préstamo figura en mora sin estarlo. Un cliente sin historial de quejas reclama tarde, pero cuando lo hace, ya decidió irse."],
+ kpi:{form:0, ab:1, afe:1, dias:0, res:"—"},
+ life:[
+   {d:"13/07 18:22", t:"Paga la cuota en ventanilla", s:"El pago no se aplicó al préstamo", k:"f"},
+   {d:"14/07 08:10", t:"El sistema marca la cuota vencida", s:"Pago atascado en conciliación", k:"f"},
+   {d:"14/07 11:55", t:"Escribe por WhatsApp Banca", s:"Primer contacto del cliente", k:"p"},
+   {d:"16–18/07", t:"Primer reclamo probable", s:"Ventana estimada · 58% de probabilidad", k:"n"}
+ ],
+ open:[
+   {m:"Pago de cuota no aplicado al préstamo", p:"Préstamo personal PL-2025-3310", d:"El pago se realizó en la sucursal y quedó atascado en conciliación. El préstamo figura con la cuota vencida y corre riesgo de reporte negativo en la APC.", h:14}
+ ],
+ hist:[],
+ fac:[
+   ["La cuota figura vencida por un error del banco",24,"c"],
+   ["Pago sin aplicar: 20 h atascado en conciliación",18,"c"],
+   ["Escribió por un canal sin respuesta asignada",11,"w"],
+   ["Riesgo de reporte negativo en la APC",8,"w"],
+   ["Sin reclamos en 4 años",-3,"o"]
+ ],
+ act:["Aplicar el pago y anular la marca de mora hoy","Responda por WhatsApp, que es donde él escribió. Si el ciclo cierra con la cuota marcada como vencida, el reporte a la APC se genera solo y el reclamo llega con razón. Aplicar el pago ahora cuesta menos que el reclamo formal más la reposición de confianza."]
+},
+{
+ n:"Yariela Demo Ensayo", id:"0-000-2233", seg:"Preferente", ant:"7 años", vinc:"2 préstamos",
+ prods:["Préstamo personal PL-2024-88190","Préstamo hipotecario PH-2019-0455"],
+ prob:66, band:"w",
+ verd:["Ya está juntando pruebas","Un reclamo formal el año pasado, resuelto dentro del SLA. Hoy pidió su tabla de amortización tres veces en cinco días: ese trámite casi nunca es curiosidad, es preparación."],
+ kpi:{form:1, ab:1, afe:1, dias:214, res:"8 d"},
+ life:[
+   {d:"14/12/2025", t:"Reclamo formal #1", s:"Intereses tras abono a capital · resuelto en 8 d", k:"p"},
+   {d:"05/07/2026", t:"Cuota aplicada a intereses", s:"El batch la asignó mal, no a capital", k:"f"},
+   {d:"14/07/2026", t:"Pide tabla de amortización", s:"Tercera solicitud en 5 días", k:"f"},
+   {d:"19–24/07", t:"Segundo reclamo probable", s:"Ventana estimada · 66% de probabilidad", k:"n"}
+ ],
+ open:[
+   {m:"Cuota aplicada a intereses y no a capital", p:"Préstamo personal PL-2024-88190", d:"El pago del 1 de julio entró completo a intereses. La tabla de amortización muestra un capital pendiente mayor al real y la diferencia crece con cada ciclo.", h:22}
+ ],
+ hist:[
+   {no:1, m:"Intereses cobrados tras abono extraordinario a capital", d:"14/12/2025", sla:"8 d", slaBad:false, out:"A favor del cliente", canal:"Banca en línea"}
+ ],
+ fac:[
+   ["3 solicitudes de tabla de amortización en 5 días",26,"c"],
+   ["Error de sistema visible en su estado del préstamo",17,"c"],
+   ["Reclamo previo: ya conoce el proceso",12,"w"],
+   ["El error crece con cada ciclo mensual",8,"w"],
+   ["Reclamo anterior resuelto dentro del SLA",-4,"o"]
+ ],
+ act:["Corregir la aplicación del pago y enviarle la tabla rectificada","Adelántese a la solicitud que hizo: mándele la tabla de amortización corregida con la explicación del batch antes de que ella arme el expediente. Un reclamo que llega con documentación completa se resuelve tarde y caro."]
+},
+{
+ n:"José Ficticio Muestra", id:"0-000-3345", seg:"Preferente", ant:"13 años", vinc:"2 préstamos",
+ prods:["Préstamo hipotecario PH-2013-0021","Préstamo de auto PA-2025-1102"],
+ prob:29, band:"o",
+ verd:["Bajo riesgo, pero no lo deje esperando la carta","Sin reclamos en 13 años. Canceló su préstamo de auto de forma anticipada y el cierre salió bien, pero lleva dos días esperando la carta de cancelación y tiene el traspaso del vehículo agendado para el jueves."],
+ kpi:{form:0, ab:1, afe:1, dias:0, res:"—"},
+ life:[
+   {d:"12/07 10:05", t:"Solicita cancelación anticipada", s:"Préstamo de auto PA-2025-1102", k:"p"},
+   {d:"12/07 10:20", t:"Cancelación aplicada", s:"Cierre correcto del préstamo", k:"p"},
+   {d:"13/07 08:00", t:"Pide la carta de cancelación", s:"Aún sin emitir", k:"f"},
+   {d:"—", t:"Reclamo poco probable", s:"29% · vigilar la entrega de la carta", k:"n"}
+ ],
+ open:[
+   {m:"Carta de cancelación y liberación de gravamen pendiente", p:"Préstamo de auto PA-2025-1102", d:"El préstamo quedó cancelado correctamente, pero la carta de cancelación y la liberación del gravamen del vehículo aún no se emiten. El cliente la necesita para el traspaso.", h:47}
+ ],
+ hist:[],
+ fac:[
+   ["2 días sin emitir la carta de cancelación",16,"w"],
+   ["Traspaso del vehículo agendado para el 17/07",9,"w"],
+   ["Trámite manual entre dos áreas",6,"w"],
+   ["13 años sin un solo reclamo",-8,"o"],
+   ["El cierre del préstamo se aplicó sin errores",-5,"o"]
+ ],
+ act:["Emitir la carta de cancelación antes del jueves","No hay reclamo que prevenir por el cierre: eso salió bien. Lo que puede convertirse en queja es que llegue al traspaso sin la carta. Emita el documento hoy y confirme la entrega con el cliente."]
+}
+];
+
+const norm = s => s.toLowerCase().replace(/[^a-z0-9áéíóúñ]/g,"");
+const ini = n => n.split(" ").filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join("");
+const lvl = h => h<24?"c":h<48?"w":"o";
+const CL = {c:"#C42B3F", w:"#D98A0B", o:"#1B8A63"};
+const bandTxt = {c:"Riesgo alto", w:"Riesgo medio", o:"Riesgo bajo"};
+let ki = -1, hits = [];
+
+function buscar(){
+  const t = norm(q.value);
+  if(t.length < 2){ drop.style.display="none"; return; }
+  hits = C.filter(c => norm(c.n).includes(t) || norm(c.id).includes(t) || c.prods.some(p=>norm(p).includes(t)));
+  ki = -1;
+  drop.innerHTML = hits.length
+    ? hits.map((c,i)=>`<div class="it" data-i="${i}">
+        <div><div class="nm">${c.n}</div><div class="sb">${c.id} · ${c.seg} · ${c.vinc}</div></div>
+        <span class="rb" style="background:${c.band==='c'?'var(--crit-bg)':c.band==='w'?'var(--warn-bg)':'var(--ok-bg)'};color:${CL[c.band]}">${c.kpi.form} reclamos · ${c.prob}%</span>
+      </div>`).join("")
+    : `<div class="none">Sin coincidencias. Pruebe con la identificación completa o el número de préstamo.</div>`;
+  drop.style.display = "block";
+  drop.querySelectorAll(".it").forEach(el => el.onclick = () => abrir(hits[+el.dataset.i]));
+}
+
+function abrir(c){
+  drop.style.display="none"; q.value = c.n; zero.style.display="none"; wrap.style.display="block";
+  const B = CL[c.band];
+  wrap.innerHTML = `
+  <div class="head">
+    <div class="av">${ini(c.n)}</div>
+    <div>
+      <div class="nm">${c.n}</div>
+      <div class="id">${c.id} · ${c.seg} · ${c.ant} de vinculación · ${c.vinc}</div>
+    </div>
+    <div class="badges">
+      ${c.kpi.form>0?`<span class="bdg c">${c.kpi.form} ${c.kpi.form===1?'reclamo formalizado':'reclamos formalizados'}</span>`:`<span class="bdg o">Sin reclamos previos</span>`}
+      <span class="bdg ${c.band}">${bandTxt[c.band]}</span>
+    </div>
+  </div>
+
+  <div class="verd ${c.band}">
+    <div>
+      <div class="p">${c.prob}%</div>
+      <div class="pl">Probabilidad de nuevo reclamo · 30 d</div>
+    </div>
+    <div class="tx"><b>${c.verd[0]}</b><span>${c.verd[1]}</span></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="t">Reclamos formalizados</div><div class="v" style="color:${c.kpi.form?'var(--crit)':'var(--ink)'}">${c.kpi.form}</div><div class="d">Histórico completo</div></div>
+    <div class="kpi"><div class="t">Posibles reclamos abiertos</div><div class="v">${c.kpi.ab}</div><div class="d">Detectados, aún sin reclamar</div></div>
+    <div class="kpi"><div class="t">Préstamos afectados</div><div class="v">${c.kpi.afe}</div><div class="d">Con casos abiertos</div></div>
+    <div class="kpi"><div class="t">Desde el último reclamo</div><div class="v">${c.kpi.dias?c.kpi.dias:"—"}${c.kpi.dias?'<span style="font-size:13px"> d</span>':''}</div><div class="d">${c.kpi.dias?'Sigue dentro de la ventana de reincidencia':'No aplica'}</div></div>
+    <div class="kpi"><div class="t">Resolución promedio</div><div class="v" style="font-size:19px">${c.kpi.res}</div><div class="d">SLA interno: 10 d</div></div>
+  </div>
+
+  <div class="card life">
+    <h2>Línea de vida del cliente <span class="hint">Lo que ya reclamó · lo que está por reclamar</span></h2>
+    <div class="lifebody"><div class="track">
+      <div class="rail"><div class="ghost" style="width:${100/(c.life.length-1)/2+4}%"></div></div>
+      ${c.life.map((e,i)=>{
+        const x = (i/(c.life.length-1))*100;
+        const pos = i===0 ? "left:56px;transform:translateX(-50%)" : i===c.life.length-1 ? "right:0;transform:translateX(0)" : `left:${x}%`;
+        return `<div class="ev ${e.k}" style="${pos}">
+          <div class="d">${e.d}</div><div class="k"></div>
+          <div class="l"><b>${e.t}</b>${e.s}</div>
+        </div>`;
+      }).join("")}
+    </div></div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Posibles reclamos abiertos <span class="hint">Todavía puede evitarlos</span></h2>
+      ${c.open.map(o=>`
+        <div class="case">
+          <div class="bar" style="background:${CL[lvl(o.h)]}"></div>
+          <div>
+            <div class="mt">${o.m}</div>
+            <div class="sb">${o.p}</div>
+            <div class="dsc">${o.d}</div>
+          </div>
+          <div class="rt">
+            <span class="win ${lvl(o.h)}">${o.h} h</span>
+          </div>
+        </div>`).join("")}
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Historial de reclamos <span class="hint">${c.hist.length||"Ninguno"}</span></h2>
+        ${c.hist.length ? c.hist.map(h=>`
+          <div class="hist">
+            <div class="top"><span class="no">${h.no}</span><span class="mt">${h.m}</span><span class="dt">${h.d}</span></div>
+            <div class="meta">
+              <div>Resolución<b class="${h.slaBad?'bad':''}">${h.sla}</b></div>
+              <div>Resultado<b>${h.out}</b></div>
+              <div>Canal<b style="font-size:10.5px">${h.canal}</b></div>
+            </div>
+          </div>`).join("")
+          : `<div style="padding:26px 14px;text-align:center;color:var(--ink-3);font-size:12px">Nunca ha presentado un reclamo formal.<br>Por eso el primero pesa el doble.</div>`}
+      </div>
+
+      <div class="card" style="margin-top:10px">
+        <h2>Por qué sube el riesgo <span class="hint">Aporte al ${c.prob}%</span></h2>
+        <div class="fac">
+          ${c.fac.map(([k,v,b])=>`
+            <div class="fr">
+              <div class="l"><span>${k}</span><b style="color:${v<0?'var(--ok)':CL[b]}">${v>0?'+':''}${v}</b></div>
+              <div class="t"><div class="f" style="width:${Math.abs(v)/35*100}%;background:${v<0?'var(--ok)':CL[b]}"></div></div>
+            </div>`).join("")}
+          <div class="tot"><span>Índice de riesgo</span><b style="color:${B}">${c.prob}</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="act">
+    <div class="tx"><b>${c.act[0]}</b><p>${c.act[1]}</p></div>
+    <div class="bs">
+      <button class="btn p">Asignar gestor único</button>
+      <button class="btn s">Exportar expediente</button>
+    </div>
+  </div>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+q.addEventListener("input", buscar);
+q.addEventListener("focus", buscar);
+q.addEventListener("keydown", e=>{
+  const its = drop.querySelectorAll(".it");
+  if(!its.length || drop.style.display==="none") return;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault(); ki += e.key==="ArrowDown"?1:-1;
+    ki = (ki+its.length)%its.length;
+    its.forEach(x=>x.classList.remove("k")); its[ki].classList.add("k");
+  } else if(e.key==="Enter"){ abrir(hits[ki<0?0:ki]); }
+  else if(e.key==="Escape"){ drop.style.display="none"; }
+});
+document.addEventListener("click", e=>{ if(!e.target.closest(".sbox")) drop.style.display="none"; });
+document.querySelectorAll("[data-go]").forEach(b=> b.onclick = ()=> abrir(C.find(c=>c.id===b.dataset.go)));
+</script>
+</body>
+</html>
